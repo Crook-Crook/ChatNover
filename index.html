@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat with Nover</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #chat { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; margin-bottom: 10px; }
+    input { width: 80%; padding: 5px; }
+    button { padding: 5px 10px; }
+  </style>
+</head>
+<body>
+  <h2>Chat with THAT ROUTER (Nover)</h2>
+  <div id="chat"></div>
+  <input id="msg" placeholder="Type a message...">
+  <button id="send">Send</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("msg");
+    const send = document.getElementById("send");
+
+    const username = prompt("Enter your name:") || "Anonymous";
+    socket.emit("registerUser", username);
+
+    send.onclick = sendMessage;
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const msg = input.value.trim();
+      if (!msg) return;
+      socket.emit("messageToCreator", msg);
+      chat.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+      input.value = "";
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    socket.on("messageFromCreator", (msg) => {
+      chat.innerHTML += `<p><b>Nover:</b> ${msg}</p>`;
+      chat.scrollTop = chat.scrollHeight;
+    });
+  </script>
+</body>
+</html>
